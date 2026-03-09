@@ -6,6 +6,21 @@ from PyQt5.QtCore import Qt
 class PiSynthPatcher(QtW.QMainWindow):
     def __init__(self) -> None:
         super().__init__()
+        self.setStyleSheet("""
+QGroupBox {
+    border: 2px solid #888;
+    background-color: #f5f5f5;
+    border-radius: 7px;
+    margin-top: 9px;
+    font-weight: bold;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 12px;
+    padding: 0 3px 0 3px;
+}
+""")
         self.init_ui()
 
     def init_ui(self):
@@ -43,10 +58,23 @@ class PiSynthPatcher(QtW.QMainWindow):
         
         gen1 = GeneratorWidget("Generator 1")
         self.generators_layout.addWidget(gen1)
+        self.generators_layout.addSpacing(30) 
         gen2 = GeneratorWidget("Generator 2")
         self.generators_layout.addWidget(gen2)
+        self.generators_layout.addSpacing(30) 
         gen3 = GeneratorWidget("Generator 3")
         self.generators_layout.addWidget(gen3)
+        self.generators_layout.addSpacing(30) 
+        
+        apply_button = QtW.QPushButton("Apply")
+        apply_button.setFixedSize(120, 36)
+        
+        button_layout = QtW.QHBoxLayout()
+        
+        button_layout.addWidget(apply_button)
+        
+        main_layout.addStretch()
+        main_layout.addLayout(button_layout)
 
 
 class GeneratorWidget(QtW.QGroupBox):
@@ -54,28 +82,30 @@ class GeneratorWidget(QtW.QGroupBox):
         super().__init__(title)
 
         layout = QtW.QHBoxLayout()
-        layout.setAlignment(Qt.AlignLeft)  # прижимаем всё влево
+        layout.setAlignment(Qt.AlignLeft) 
+        layout.setContentsMargins(30, 35, 30, 35)
+        layout.setSpacing(5)
 
         # Диапазон
         self.range_box = QtW.QComboBox()
         self.range_box.addItems(["LO", "16'", "8'", "4'", "2'"])
         self.range_box.setCurrentText("8'")
-        self.range_box.setFixedWidth(70)
+        self.range_box.setFixedWidth(80)
 
         # Форма
         self.waveform_box = QtW.QComboBox()
         self.waveform_box.addItems(["Sine", "Triangle", "Saw", "Square"])
         self.waveform_box.setCurrentText("Sine")
-        self.waveform_box.setFixedWidth(110)
+        self.waveform_box.setFixedWidth(120)
 
         # Сдвиг
         self.shift_slider = QtW.QSlider(Qt.Horizontal)
         self.shift_slider.setRange(-100, 100)
         self.shift_slider.setValue(0)
-        self.shift_slider.setFixedWidth(150)
+        self.shift_slider.setFixedWidth(170)
 
         self.shift_value = QtW.QLabel("0.00")
-        self.shift_value.setFixedWidth(40)
+        self.shift_value.setFixedWidth(50)
 
         # Громкость
         self.volume_slider = QtW.QSlider(Qt.Horizontal)
@@ -84,7 +114,7 @@ class GeneratorWidget(QtW.QGroupBox):
         self.volume_slider.setFixedWidth(150)
 
         self.volume_value = QtW.QLabel("1.00")
-        self.volume_value.setFixedWidth(40)
+        self.volume_value.setFixedWidth(50)
 
         # сигналы
         self.shift_slider.valueChanged.connect(self.update_shift)
@@ -111,6 +141,7 @@ class GeneratorWidget(QtW.QGroupBox):
 
     def update_volume(self, value):
         self.volume_value.setText(f"{value/100:.2f}")
+
 
 if __name__ == '__main__':
     app = QtW.QApplication([])
